@@ -5,9 +5,14 @@ ENTRY = 'Tell my charger I loved her; I died at 1% stopping your 2 a.m. text to 
 
 
 def main() -> None:
+    # Finisher second pass: gate is one clean line, written atomically so a
+    # reader never sees a partial entry.
+    assert ENTRY == ENTRY.strip() and "\n" not in ENTRY
     os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    tmp = "/output/.entry.txt.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         f.write(ENTRY)
+    os.replace(tmp, "/output/entry.txt")
 
 
 if __name__ == "__main__":
